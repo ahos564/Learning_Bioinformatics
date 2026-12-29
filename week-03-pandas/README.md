@@ -1,10 +1,12 @@
 # Week 3: Filtering and summarising ClinVar variants with pandas
 
-Loads the ClinVar `variant_summary` table with pandas, 'Epilepsy_Genes' filters for all phenotypes with epilepsy, 'Gene_Count' describes how many variant entries there are per gene,[add more] and summarises the result.
+Loads the ClinVar `variant_summary` table with pandas: *ClinVar.ipynb* is a jupyter notebook outlining the workflow.
+*Epi_Genes_Sorted_By_Chromosome* filters for entries with epilepsy-related phenotype sorted in order of chromosome, 
+*epilepsy_Genes* all phenotypes with epilepsy, *Gene_Count* describes how many variant entries there are per gene,
+*Top_5_Epi_Genes* includes 5 genes with the most entries when filtered for epilepsy-related phenotype,
+and lastly, *filtered_variant_summaries* is an excel spreasheet containing all filtered tables.
 
 Part of a self-directed genomics study plan. The goal this week was to practise loading, filtering, and summarising a real variant table, and to document the process so it can be reproduced.
-
-> Replace everything in [square brackets] with your own details, and delete any section you did not do.
 
 ## Data
 
@@ -12,9 +14,8 @@ Part of a self-directed genomics study plan. The goal this week was to practise 
 |------|--------|
 | Source | ClinVar `variant_summary.txt.gz` |
 | URL | https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/variant_summary.txt.gz |
-| Download date | [YYYY-MM-DD] |
-| Genome assembly used | [GRCh38 or GRCh37] |
-| File size | [compressed size / number of rows] |
+| Download date | 2026-12-27 |
+| Genome assembly used | GRCh38 and GRCh37 |
 
 ClinVar refreshes this file monthly, so results will change over time. The downloaded file is **not** included in this repo because of its size. To reproduce the analysis, download it from the URL above and place it in `data/`.
 
@@ -23,18 +24,22 @@ ClinVar refreshes this file monthly, so results will change over time. The downl
 ```
 week-03-pandas/
 ├── README.md
-├── data/                  # not committed; put variant_summary.txt.gz here
-├── [script_or_notebook]   # your analysis file
+├── data/
+│   └── variant_summary.txt.gz	# Original compressed data (currently file is too big)
+├── ClinVar.ipynb   # your analysis file
 └── output/
-    ├── [filtered_table]   # filtered variants
-    └── [summary_table]    # counts per category
+    ├── Epi_Genes_Sorted_By_Chromosome   # filtered by epilepsy phenotype and sorted by chromosome
+    ├── Epilepsy_Genes 	# filtered for epilepsy-related phenotype
+    ├── Gene_Count	# Count of how many entries per gene
+    ├── Top_5_Epi_Genes	# Epilepsy-related genes with 5 highest numbers of entry
+    └── filtered_variant_summaries    # excel file with all data consolidated
 ```
 
 ## How to run
 
 1. Download the file (see Data) into `data/`.
-2. Install requirements: Python [version], pandas [version].
-3. Run: `[your command, e.g. python filter_clinvar.py]`
+2. Install requirements: Python 3.14, pandas 3.1.
+3. Run: `jupyter notebook`
 
 ## Method
 
@@ -42,29 +47,30 @@ week-03-pandas/
 
 | Step | Criterion | Reason | Rows remaining |
 |------|-----------|--------|----------------|
-| 0 | Full file as downloaded | Starting point | [n] |
-| 1 | [e.g. Assembly = GRCh38] | [The file contains rows for more than one assembly, so this avoids double counting] | [n] |
-| 2 | [e.g. Gene symbol = BRCA1] | [reason] | [n] |
-| 3 | [e.g. Clinical significance is Pathogenic or Likely pathogenic] | [reason] | [n] |
-| 4 | [optional: review status filter] | [reason] | [n] |
+| 0 | Full file as downloaded | Starting point | 9,370,836 |
+| 1 | Values counts for GeneSymbol | Check most entered genes | 42,978 |
+| 2 | Groupby Cytogenetic and check value counts for Genesymbol, remove '-' | Check value counts by cytogenetic location | 49,297 |
+| 3 | PhenotypeList contains epilepsy | Most familiar with epilepsy, narorw down table | [n] |
+| 4 | Value counts for GeneSymbol filtered for epilepsy | See top 5 most entered genes for epilepsy | 8,477 |
+| 5 | Sort by pathogenicity, only used a filtered  list* | Lots of formatting for pathogenicity, for simplicity | 9,370,836 |
+| 6 | Sort by chromosome, remove na | Remove na due to lack of information | 15,864 | 
+	*Note: list contains 'Pathogenic', 'Pathogenic/Likely Pathogenic', 'Likely Pathogenic', 'Uncertain Significance', Likely benign', 'Benign/Likely Benign', 'Benign'.
 
 ### Decisions I had to make
 
 Note the judgement calls, because they change the numbers:
 
-- **Combined categories.** How did you treat labels such as "Pathogenic/Likely pathogenic" or "Pathogenic; risk factor"? [your decision]
-- **Conflicting interpretations.** Were these included or excluded? [your decision]
-- **Review status.** Did you filter on it? ClinVar entries range from a single submitter with no criteria to expert panel review. [your decision]
-- **Missing values.** How did you handle rows with blank values in the columns you filtered on? [your decision]
-- **Column names.** The header may start with a `#` character on the first column, so check the exact names in your file before filtering.
+- **Combined categories.** How did you treat labels such as "Pathogenic/Likely pathogenic" or "Pathogenic; risk factor"? Removed most for simplicity's sake. This dignificantly reduced the data and will not be comprehensive by any means.
+- **Conflicting interpretations.** Were these included or excluded? Conflicting interpretations were mostly removed due to the ambiguity and clarity of data. May result in results skewed towards entries with simpler information. 
+- **Review status.** Did you filter on it? ClinVar entries range from a single submitter with no criteria to expert panel review. Not familiar with the review status so did not consider
+- **Missing values.** How did you handle rows with blank values in the columns you filtered on? Removed
 
 ### Sanity checks
 
 - [ ] Row counts before and after each step make sense
 - [ ] Looked at a sample of rows by eye to confirm they meet the criteria
 - [ ] Checked the unique values of the clinical-significance column before choosing filter terms
-- [ ] Checked that no variant is counted twice (for example from multiple assemblies)
-- [ ] [anything else you checked]
+- [ ] Checked the unique values of Chromosome and ClinicalSignificance that were not included in the sort list to make sure I had what I wanted
 
 ## Results
 
