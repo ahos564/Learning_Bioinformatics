@@ -18,6 +18,7 @@ reproducible workflows.
 |--------|-------------|
 | `week-01-shell/` | Shell script to count reads in a FASTQ file (supports compressed input), with tests |
 | `week-03-pandas/` | Filtering and summarising ClinVar variants with pandas |
+| `week-04-rosalind/` | Python scripts for solving Rosalind problems |
 
 ## Tools and data
 Python, pandas, Bash, awk, and public datasets such as ClinVar.
