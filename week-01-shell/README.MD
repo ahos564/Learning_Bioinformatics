@@ -136,3 +136,4 @@ To confirm that the input is untouched, compare checksums before and after a run
 - Handle gzip streams without writing piped data to disk.
 - Report which stage failed (decompression or validation).
 - Support multiple input files and paired-end consistency checks.
+
